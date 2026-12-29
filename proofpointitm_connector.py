@@ -55,13 +55,23 @@ class PpItmConnector(BaseConnector):
     def _process_stream_response(self, response, action_result):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, response.text)
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_empty_response(self, response, action_result):
         if response.status_code == 200:
             return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
             return RetVal(phantom.APP_SUCCESS, {})
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -104,12 +114,19 @@ class PpItmConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def _process_response(self, r, action_result):
@@ -141,19 +158,32 @@ class PpItmConnector(BaseConnector):
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def _get_token(self, action_result):
-        payload = {"grant_type": "client_credentials", "client_id": self._client_id, "client_secret": self._client_secret, "scope": "*"}
-        headers = {"Content-Type": "application/x-www-form-urlencoded", "accept": "application/json"}
+        payload = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+            "scope": "*",
+        }
+        headers = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "accept": "application/json",
+        }
 
         url = self._base_url + "/auth/oauth/token"
 
         self.save_progress("#GET-TOK:  Connecting to API Endpoint and posting id/secret as headers")
 
         try:
-            response = requests.post(url, json=payload, headers=headers, timeout=30, verify=self._verify)
+            response = requests.post(
+                url, json=payload, headers=headers, timeout=30, verify=self._verify
+            )
             self.save_progress("#GET-TOK: POST request sent for AUTH TOKEN ----#")
         except Exception as e:
             self.error_print("#GET-TOK: Error while conecting to server for AUTH TOKEN: ", e)
-            return action_result.set_status(phantom.APP_ERROR, "{}: {}".format("#GET-TOK: Error while connecting to server: ", str(e)))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "{}: {}".format("#GET-TOK: Error while connecting to server: ", str(e)),
+            )
 
         self.save_progress("#---- ---- ** TOKEN RECEIVED ** ---- ----#")
 
@@ -164,7 +194,9 @@ class PpItmConnector(BaseConnector):
         self._status_code = response.status_code
         self._full_token = thaJSON
         self.save_progress(f"#GET-TOK: AUTH TOKEN sub-process completed: {self._status_code} #")
-        self.save_progress(f"#GET-TOK: token vars set if token type set, TOKEN-TYPE = {self._token_type} #")
+        self.save_progress(
+            f"#GET-TOK: token vars set if token type set, TOKEN-TYPE = {self._token_type} #"
+        )
 
         return phantom.APP_SUCCESS
 
@@ -176,16 +208,25 @@ class PpItmConnector(BaseConnector):
             ret_val_tokenization = self._get_token(action_result)
             if phantom.is_fail(ret_val_tokenization):
                 error_message = action_result.get_message()
-                return RetVal(action_result.get_status(), TOKENIZATION_ERR_MSG.format(error_message))
+                return RetVal(
+                    action_result.get_status(), TOKENIZATION_ERR_MSG.format(error_message)
+                )
 
         if self._access_token:
-            headers = {"headers": {"Authorization": BEARER_STRING.format(self._access_token), "Content-Type": "application/json"}}
+            headers = {
+                "headers": {
+                    "Authorization": BEARER_STRING.format(self._access_token),
+                    "Content-Type": "application/json",
+                }
+            }
             kwargs.update(headers)
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
         # Create a URL to connect to
         url = self._base_url + endpoint
         try:
@@ -196,7 +237,12 @@ class PpItmConnector(BaseConnector):
                 **kwargs,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
         return self._process_response(r, action_result)
 
     def _handle_test_connectivity(self, param):
@@ -227,14 +273,18 @@ class PpItmConnector(BaseConnector):
 
         theEndpoint = f"/activity/events/{fqid}/messages/default/contents/_raw"
 
-        ret_val, response = self._make_rest_call(theEndpoint, action_result, params={"stream": stream}, headers=None, method="get")
+        ret_val, response = self._make_rest_call(
+            theEndpoint, action_result, params={"stream": stream}, headers=None, method="get"
+        )
 
         self.save_progress(f"ret_val: {ret_val}")
         self.save_progress(f"response: {response}")
 
         if phantom.is_fail(ret_val):
             self.save_progress("#####################################")
-            return action_result.set_status(phantom.APP_ERROR, f"Error while executing Get E-mail action, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error while executing Get E-mail action, response: {response}"
+            )
 
         action_result.add_data(response)
 
@@ -255,14 +305,19 @@ class PpItmConnector(BaseConnector):
         theEndpoint = f"/activity/events/{fqid}/annotations/workflow/assignment"
 
         # make rest call
-        ret_val, response = self._make_rest_call(theEndpoint, action_result, params=None, headers=None, json=post_data, method="put")
+        ret_val, response = self._make_rest_call(
+            theEndpoint, action_result, params=None, headers=None, json=post_data, method="put"
+        )
 
         self.save_progress(f"response: {response}")
         self.save_progress(f"ret_val: {ret_val}")
 
         if phantom.is_fail(ret_val):
             self.save_progress("#####################################")
-            return action_result.set_status(phantom.APP_ERROR, f"Error during Assign Owner action executing, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Error during Assign Owner action executing, response: {response}",
+            )
 
         action_result.add_data(response)
 
@@ -280,17 +335,26 @@ class PpItmConnector(BaseConnector):
         theEndpoint = f"/activity/events/{fqid}"
 
         # make rest call
-        ret_val, response = self._make_rest_call(theEndpoint, action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            theEndpoint, action_result, params=None, headers=None
+        )
 
         self.save_progress(f"response: {response}")
         self.save_progress(f"ret_val: {ret_val}")
 
         if phantom.is_fail(ret_val):
             self.save_progress("#####################################")
-            return action_result.set_status(phantom.APP_ERROR, f"Error during Get Ticket action executing, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error during Get Ticket action executing, response: {response}"
+            )
 
         construct_timeline = "{}/search/timeline?contextId={}&activityId={}&fqid={}&field=user.name&region=us-east-1&sources=email:pps"
-        construct_timeline.format(self._base_url.replace("apis", "apps"), response["contextId"], response["partitionKey"], fqid)
+        construct_timeline.format(
+            self._base_url.replace("apis", "apps"),
+            response["contextId"],
+            response["partitionKey"],
+            fqid,
+        )
 
         timeline_url = {"timeline_url": construct_timeline}
 
@@ -314,14 +378,19 @@ class PpItmConnector(BaseConnector):
         theEndpoint = f"/activity/events/{fqid}/annotations/comments"
 
         # make rest call
-        ret_val, response = self._make_rest_call(theEndpoint, action_result, method="post", params=None, headers=None, json=post_data)
+        ret_val, response = self._make_rest_call(
+            theEndpoint, action_result, method="post", params=None, headers=None, json=post_data
+        )
 
         self.save_progress(f"ret_val: {ret_val}")
         self.save_progress(f"response: {response}")
 
         if phantom.is_fail(ret_val):
             self.save_progress("#####################################")
-            return action_result.set_status(phantom.APP_ERROR, f"Error during Add Comment action executing, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Error during Add Comment action executing, response: {response}",
+            )
 
         action_result.add_data(response)
 
@@ -355,13 +424,17 @@ class PpItmConnector(BaseConnector):
 
         theEndpoint = "/auth/users"
 
-        ret_val, response = self._make_rest_call(theEndpoint, action_result, params=parameters, headers=None, method="get")
+        ret_val, response = self._make_rest_call(
+            theEndpoint, action_result, params=parameters, headers=None, method="get"
+        )
         self.save_progress(f"ret_val: {ret_val}")
         self.save_progress(f"response: {response}")
 
         if phantom.is_fail(ret_val):
             self.save_progress("#####################################")
-            return action_result.set_status(phantom.APP_ERROR, f"Error during Get Users action executing, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error during Get Users action executing, response: {response}"
+            )
 
         action_result.add_data(response)
 
@@ -379,7 +452,10 @@ class PpItmConnector(BaseConnector):
 
         post_data = {
             "state": {
-                "disposition": {"status": {"id": param["status_id"], "alias": param["status_title"]}, "category": param["status_category"]},
+                "disposition": {
+                    "status": {"id": param["status_id"], "alias": param["status_title"]},
+                    "category": param["status_category"],
+                },
                 "assignee": {"id": param["assignee_id"]},
                 "actions": [{"kind": param["kind"]}],
             }
@@ -388,14 +464,18 @@ class PpItmConnector(BaseConnector):
         theEndpoint = f"/activity/events/{quote(str(fqid), safe='')}/annotations/workflow"
 
         # make rest call
-        ret_val, response = self._make_rest_call(theEndpoint, action_result, method="patch", params=None, headers=None, json=post_data)
+        ret_val, response = self._make_rest_call(
+            theEndpoint, action_result, method="patch", params=None, headers=None, json=post_data
+        )
 
         self.save_progress(f"ret_val: {ret_val}")
         self.save_progress(f"response: {response}")
 
         if phantom.is_fail(ret_val):
             self.save_progress("#####################################")
-            return action_result.set_status(phantom.APP_ERROR, f"Error during Set Status action executing, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error during Set Status action executing, response: {response}"
+            )
 
         action_result.add_data(response)
 
@@ -443,7 +523,9 @@ class PpItmConnector(BaseConnector):
         # get the asset config
         config = self.get_config()
 
-        self._base_url = "{base_url}/{api_version}/apis".format(base_url=config["base_url"], api_version=config.get("api_version"))
+        self._base_url = "{base_url}/{api_version}/apis".format(
+            base_url=config["base_url"], api_version=config.get("api_version")
+        )
         self._client_id = config["client_id"]
         self._client_secret = config["client_secret"]
         self._verify = config.get("verify_server_cert", True)
@@ -465,7 +547,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
