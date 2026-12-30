@@ -25,7 +25,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from proofpointitm_consts import *
+import proofpointitm_consts as consts
 
 
 class RetVal(tuple):
@@ -209,13 +209,13 @@ class PpItmConnector(BaseConnector):
             if phantom.is_fail(ret_val_tokenization):
                 error_message = action_result.get_message()
                 return RetVal(
-                    action_result.get_status(), TOKENIZATION_ERR_MSG.format(error_message)
+                    action_result.get_status(), consts.TOKENIZATION_ERR_MSG.format(error_message)
                 )
 
         if self._access_token:
             headers = {
                 "headers": {
-                    "Authorization": BEARER_STRING.format(self._access_token),
+                    "Authorization": consts.BEARER_STRING.format(self._access_token),
                     "Content-Type": "application/json",
                 }
             }
