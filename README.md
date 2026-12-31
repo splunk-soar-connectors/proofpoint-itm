@@ -1,7 +1,7 @@
 # Proofpoint ITM
 
 Publisher: Splunk Community <br>
-Connector Version: 1.0.2 <br>
+Connector Version: 1.1.0 <br>
 Product Vendor: Proofpoint <br>
 Product Name: ITM <br>
 Minimum Product Version: 7.0.0

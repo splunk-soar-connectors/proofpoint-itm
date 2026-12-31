@@ -16,8 +16,8 @@
         }
     ],
     "license": "Copyright (c) Splunk, 2024-2026",
-    "app_version": "1.0.2",
-    "utctime_updated": "2026-07-20T17:51:50.918856Z",
+    "app_version": "1.1.0",
+    "utctime_updated": "2026-12-31T23:35:43.102421Z",
     "package_name": "phantom_proofpointitm",
     "main_module": "proofpointitm_connector.py",
     "min_phantom_version": "7.0.0",
