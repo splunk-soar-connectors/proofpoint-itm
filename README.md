@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 1.0.2 <br>
 Product Vendor: Proofpoint <br>
 Product Name: ITM <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 Proofpoint ITM 4 SOAR - Also know as ObserveIT by Proofpoint, or Proofpoint Insider Threat Management
 
