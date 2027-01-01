@@ -1,4 +1,4 @@
-# File: proofpointitm_connector.py
+# This source file is proofpointitm_connector.py.
 #
 # Copyright (c) Splunk, 2024-2026
 #
@@ -232,7 +232,6 @@ class PpItmConnector(BaseConnector):
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 verify=self._verify,
                 **kwargs,
             )

@@ -1,4 +1,4 @@
-# File: proofpointitm_consts.py
+# This source file is proofpointitm_consts.py.
 #
 # Copyright (c) Splunk, 2024-2026
 #
